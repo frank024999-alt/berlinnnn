@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berlin 三日出行攻略</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f7f3ec;
+      color: #171717;
+    }
+    a { color: inherit; text-decoration: none; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 56px 24px 40px;
+    }
+    .blob1, .blob2 {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      filter: blur(55px);
+      opacity: 0.75;
+      z-index: 0;
+    }
+    .blob1 { background: #fed7aa; left: -120px; top: -120px; }
+    .blob2 { background: #bae6fd; right: -120px; bottom: -120px; }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    h1 {
+      font-size: clamp(44px, 8vw, 84px);
+      line-height: 0.96;
+      letter-spacing: -0.06em;
+      margin: 24px 0 18px;
+      max-width: 860px;
+    }
+    .subtitle {
+      max-width: 720px;
+      color: #525252;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+    .filters {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .filter-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: white;
+      color: #404040;
+      transition: all .2s ease;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #171717;
+      color: white;
+      transform: translateY(-1px);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 72px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .summary-card {
+      background: white;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+    }
+    .summary-card h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #737373;
+    }
+    .summary-card p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.6;
+      font-weight: 750;
+    }
+    .day {
+      border-radius: 36px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+    }
+    .day.orange { background: linear-gradient(135deg, #ffedd5, #fff7ed); }
+    .day.blue { background: linear-gradient(135deg, #dbeafe, #eef2ff); }
+    .day.green { background: linear-gradient(135deg, #d1fae5, #f0fdfa); }
+    .date-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.75);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .day h2 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: -0.04em;
+    }
+    .vibe {
+      color: #525252;
+      line-height: 1.7;
+      margin: 10px 0 24px;
+    }
+    .item {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 28px;
+      padding: 20px;
+      margin-top: 14px;
+      backdrop-filter: blur(12px);
+      transition: all .2s ease;
+    }
+    .item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .item-main {
+      display: flex;
+      gap: 14px;
+    }
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 18px;
+      background: #171717;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      font-size: 22px;
+    }
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .tag {
+      background: #f5f5f5;
+      color: #525252;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .item h3 {
+      margin: 0;
+      font-size: 21px;
+    }
+    .item p {
+      margin: 8px 0 0;
+      color: #525252;
+      line-height: 1.7;
+    }
+    .tips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .tip {
+      background: rgba(23,23,23,0.06);
+      color: #404040;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .map-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      background: #171717;
+      color: white;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      transition: all .2s ease;
+    }
+    .map-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.18);
+    }
+    footer {
+      background: #171717;
+      color: white;
+      border-radius: 36px;
+      padding: 28px;
+      margin-top: 24px;
+    }
+    footer h2 { margin: 0; font-size: 28px; }
+    footer p { color: rgba(255,255,255,0.72); line-height: 1.8; }
+    @media (max-width: 800px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .day { padding: 20px; border-radius: 28px; }
+      .item-row, .item-main { flex-direction: column; }
+      .map-buttons { justify-content: flex-start; min-width: auto; }
+      .hero { padding-top: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="blob1"></div>
+    <div class="blob2"></div>
+    <div class="container">
+      <div class="badge">✨ Berlin Travel Guide · 5/30 - 6/1</div>
+      <h1>Berlin 三日出行攻略</h1>
+      <p class="subtitle">从 brunch、博物馆岛、East Side Gallery 到 Photoautomat 和 Berlin night walk。所有地点都可以一键跳转到 Google Maps。</p>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterDays('all', this)">全部</button>
+        <button class="filter-btn" onclick="filterDays('day1', this)">5月30日</button>
+        <button class="filter-btn" onclick="filterDays('day2', this)">5月31日</button>
+        <button class="filter-btn" onclick="filterDays('day3', this)">6月1日</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-grid">
+      <div class="summary-card">
+        <h3>核心路线</h3>
+        <p>Museum Island / Alexanderplatz / East Side Gallery / Tiergarten</p>
+      </div>
+      <div class="summary-card">
+        <h3>拍照关键词</h3>
+        <p>胶片感 · grain · 不看镜头 · 低机位 · 长焦</p>
+      </div>
+      <div class="summary-card">
+        <h3>旅行节奏</h3>
+        <p>第一天文化 + 夜生活，第二天恢复 + 拍照，第三天慢慢收尾</p>
+      </div>
+    </section>
+
+    <section class="day orange" data-day="day1">
+      <span class="date-pill">5月30日</span>
+      <h2>Museum Island · Hotel Check-in · Berlin Night</h2>
+      <p class="vibe">落地第一天：先吃 brunch，再慢慢进入柏林的博物馆岛和夜生活。</p>
+
+      <article class="item">
+        <div class="item-row">
+          <div class="item-main"><div class="icon">☕</div><div><div class="meta"><span class="tag">上午</span><span class="tag">Brunch</span></div><h3>Brunch：House of Small Wonder</h3><p>可以先去酒店存包，然后吃 brunch。离博物馆岛比较近，离酒店稍远。</p></div></div>
+          <div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=House%20of%20Small%20Wonder%20Berlin">📍 Google Maps</a></div>
+        </div>
+      </article>
+
+      <article class="item">
+        <div class="item-row">
+          <div class="item-main"><div class="icon">🏛️</div><div><div class="meta"><span class="tag">中午 - 下午</span><span class="tag">Museum</span></div><h3>Museum Island 博物馆岛游玩</h3><p>推荐顺序：Neues Museum → Alte Nationalgalerie → Berlin Cathedral。</p><div class="tips"><span class="tip">#Neues Museum</span><span class="tip">#Alte Nationalgalerie</span><span class="tip">#Humboldt Forum</span><span class="tip">#Lustgarten</span></div></div></div>
+          <div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Museum%20Island%20Berlin">📍 Google Maps</a></div>
+        </div>
+      </article>
+
+      <article class="item">
+        <div class="item-row">
+          <div class="item-main"><div class="icon">📷</div><div><div class="meta"><span class="tag">下午</span><span class="tag">Landmark</span></div><h3>Berlin Cathedral 柏林大教堂</h3><p>柏林最标志性的教堂建筑之一，位于博物馆岛，外观很适合拍照。</p></div></div>
+          <div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Berlin%20Cathedral">📍 Google Maps</a></div>
+        </div>
+      </article>
+
+      <article class="item">
+        <div class="item-row">
+          <div class="item-main"><div class="icon">🏨</div><div><div class="meta"><span class="tag">约 16:00 后</span><span class="tag">Hotel</span></div><h3>洲际酒店 Check-in</h3><p>这里需要收城市税，表格里备注约 47.66 EUR。</p></div></div>
+          <div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=InterContinental%20Berlin">📍 Google Maps</a></div>
+        </div>
+      </article>
+
+      <article class="item">
+        <div class="item-row">
+          <div class="item-main"><div class="icon">🌳</div><div><div class="meta"><span class="tag">傍晚</span><span class="tag">Walk</span></div><h3>Tiergarten 散步</h3><p>酒店附近的公园，适合轻松散步、缓一下节奏。</p></div></div>
+          <div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Tiergarten%20Berlin">📍 Google Maps</a></div>
+        </div>
+      </article>
+
+      <article class="item">
+        <div class="item-row">
+          <div class="item-main"><div class="icon">🎵</div><div><div class="meta"><span class="tag">晚上 20:00+</span><span class="tag">Nightlife</span></div><h3>Berlin Club Night：Berghain / KitKat</h3><p>装扮一下去排队，进不去就换一家。注意安全，结伴行动。</p></div></div>
+          <div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Berghain%20Berlin">📍 Berghain</a><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=KitKatClub%20Berlin">📍 KitKat</a></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="day blue" data-day="day2">
+      <span class="date-pill">5月31日</span>
+      <h2>Recovery Brunch · TikTok Spots · East Side Gallery</h2>
+      <p class="vibe">Club 后恢复日：不要太早起，下午主打拍照路线。</p>
+
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">😴</div><div><div class="meta"><span class="tag">上午</span><span class="tag">Recovery</span></div><h3>睡到自然醒</h3><p>如果前一晚去了 club，Berghain 出来可能已经白天了，这天不要暴走。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=InterContinental%20Berlin">📍 酒店</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">☕</div><div><div class="meta"><span class="tag">11:30 - 13:00</span><span class="tag">Brunch</span></div><h3>Brunch：Benedict</h3><p>柏林 brunch 节奏很慢，适合坐久一点，慢慢恢复状态。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Benedict%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">🚇</div><div><div class="meta"><span class="tag">13:30</span><span class="tag">Photo Spot</span></div><h3>Alexanderplatz 拍地铁站</h3><p>TikTok / 小红书热门机位之一。推荐胶片感、grain、不看镜头。</p><div class="tips"><span class="tip">#黄色地铁</span><span class="tip">#绿色站台</span><span class="tip">#世界钟</span><span class="tip">#电视塔</span></div></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Alexanderplatz%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">📷</div><div><div class="meta"><span class="tag">15:30</span><span class="tag">Photo Spot</span></div><h3>East Side Gallery 东边画廊</h3><p>下午光线最好，适合胶片感。避免普通游客照，可以拍情侣背影、墙边 grain 感、桥上长焦。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=East%20Side%20Gallery%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">📚</div><div><div class="meta"><span class="tag">19:00</span><span class="tag">Cafe</span></div><h3>She Said 书店 + Cafe</h3><p>晚上去书店和 cafe；如果有时间，可以顺路去 Babylon Cinema 拍照。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=She%20Said%20Berlin">📍 She Said</a><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Babylon%20Cinema%20Berlin">📍 Babylon</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">🎵</div><div><div class="meta"><span class="tag">晚上</span><span class="tag">Nightlife</span></div><h3>Club Plan B</h3><p>如果前一天没蹦到，这天可以再去排队。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Berghain%20Berlin">📍 Berghain</a><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=KitKatClub%20Berlin">📍 KitKat</a></div></div></article>
+    </section>
+
+    <section class="day green" data-day="day3">
+      <span class="date-pill">6月1日</span>
+      <h2>Slow Brunch · West Berlin · Photoautomat · Last Night Walk</h2>
+      <p class="vibe">最后一天不要排太满：舒服散步、拍贴机、夜景和晚餐。</p>
+
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">☕</div><div><div class="meta"><span class="tag">10:30</span><span class="tag">Brunch</span></div><h3>Slow Brunch：FACTORY GIRL</h3><p>最后一天慢慢开始，不要安排太满。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=FACTORY%20GIRL%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">🌳</div><div><div class="meta"><span class="tag">12:00</span><span class="tag">Walk</span></div><h3>Tiergarten 散步</h3><p>柏林最舒服的区域之一，适合轻松走走。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Tiergarten%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">🚇</div><div><div class="meta"><span class="tag">13:30</span><span class="tag">Photo Spot</span></div><h3>Zoo Station 周边</h3><p>Zoologischer Garten 周边很有 West Berlin 感觉。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Zoologischer%20Garten%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">📷</div><div><div class="meta"><span class="tag">15:00</span><span class="tag">Photo Spot</span></div><h3>Photoautomat 拍贴机</h3><p>柏林必玩。推荐找 Kreuzberg 那台。建议拍两轮：正常版 + 发疯版。黑白照片会湿湿的，很有仪式感。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Photoautomat%20Berlin%20Kreuzberg">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">✨</div><div><div class="meta"><span class="tag">16:00</span><span class="tag">City View</span></div><h3>Potsdamer Platz / Sony Center</h3><p>适合赛博朋克夜景风。推荐拍玻璃反光、扶梯、夜景、广角低机位。阴天特别像电影。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Potsdamer%20Platz%20Berlin">📍 Potsdamer</a><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Sony%20Center%20Berlin">📍 Sony Center</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">🍽️</div><div><div class="meta"><span class="tag">18:30</span><span class="tag">Dinner</span></div><h3>日落 + Dinner：Monkey Bar</h3><p>柏林夏天日落很晚，可以选择河边或 rooftop。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Monkey%20Bar%20Berlin">📍 Google Maps</a></div></div></article>
+      <article class="item"><div class="item-row"><div class="item-main"><div class="icon">🌙</div><div><div class="meta"><span class="tag">20:00</span><span class="tag">Walk</span></div><h3>Last Berlin Night Walk</h3><p>最后一个 Berlin night walk，不建议再去 heavy club。之后回酒店整理行李，第二天飞行。</p></div></div><div class="map-buttons"><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Mitte%20Berlin">📍 Mitte</a><a class="map-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Tiergarten%20Berlin">📍 Tiergarten</a></div></div></article>
+    </section>
+
+    <footer>
+      <h2>小提醒</h2>
+      <p>Club 夜晚注意安全，结伴行动；柏林 brunch 节奏偏慢，记得预留时间；Photoautomat 黑白照片需要等一会儿，不要马上塞进口袋。</p>
+    </footer>
+  </main>
+
+  <script>
+    function filterDays(day, button) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+
+      document.querySelectorAll('.day').forEach(section => {
+        if (day === 'all' || section.dataset.day === day) {
+          section.style.display = 'block';
+        } else {
+          section.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
